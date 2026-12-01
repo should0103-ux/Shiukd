@@ -1,0 +1,45 @@
+name: Windows Blender build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/build_anime_character.py'
+      - '.github/workflows/windows-blender-build.yml'
+permissions:
+  contents: read
+concurrency:
+  group: windows-blender-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Blender 5.2.0 for Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest -Uri 'https://download.blender.org/release/Blender5.2/blender-5.2.0-windows-x64.zip' -OutFile blender.zip
+          Expand-Archive -Path blender.zip -DestinationPath blender -Force
+          $blender = Get-ChildItem -Path blender -Filter blender.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $blender) { throw 'blender.exe was not found after extraction' }
+          & $blender --background --factory-startup --python-expr "import bpy; print('BLENDER', bpy.app.version_string)"
+          "BLENDER_EXE=$blender" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build model and render on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:BLENDER_EXE --background --factory-startup --python scripts/build_anime_character.py
+          if (-not (Test-Path anime_character.blend)) { throw 'Blend file was not produced' }
+          if (-not (Test-Path character_preview.png)) { throw 'Preview was not produced' }
+      - name: Upload Blender project and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-anime-character-blender-model
+          path: |
+            anime_character.blend
+            character_preview.png
+            character_qa.txt
+          if-no-files-found: error
+          retention-days: 14
