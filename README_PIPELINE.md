@@ -1,22 +1,23 @@
 # One-click Image → 3D → Animated GLB (Google Colab)
 
-This beginner-friendly pipeline runs in a Google Colab runtime with a free T4 GPU. It downloads an image from a public HTTP(S) URL, removes the background with rembg, reconstructs a mesh with TripoSR, then uses headless Blender to export a GLB with a simple root control rig and looped object animation.
+No ngrok, no account tokens, no Custom GPT Actions, and no coding.
 
-## Start here (no coding)
-1. Open [run.ipynb](https://colab.research.google.com/github/should0103-ux/Shiukd/blob/main/run.ipynb) in Google Colab.
-2. Add two Colab Secrets in the key icon sidebar: \`NGROK_AUTHTOKEN\` and \`NGROK_STATIC_DOMAIN\`. The domain must be reserved in your ngrok account (for example, \`my-pipeline.ngrok.app\`).
-3. Run the notebook cells from top to bottom. Copy the printed HTTPS URL into your Custom GPT Action and import \`openapi_schema.json\`.
+## Start it
+1. Open the [one-click Google Colab notebook](https://colab.research.google.com/github/should0103-ux/Shiukd/blob/main/run.ipynb).
+2. In Colab choose Runtime → Change runtime type → T4 GPU if one is offered. GPU access is subject to Colab availability.
+3. Run the notebook cells from top to bottom. The final cell starts Gradio with \`share=True\` and prints a clickable public \`gradio.live\` link.
+4. Open that link, upload a picture OR paste a direct image URL, choose an animation, and click **Generate 3D GLB**. Download the resulting GLB from the page.
 
-## API
-- \`GET /health\` — runtime status and CUDA availability.
-- \`POST /generate\` — JSON body: \`{"image_url":"https://.../image.png","animation_type":"walk"}\`.
-- \`animation_type\`: \`walk\` (default), \`idle\`, \`turntable\`, or \`none\`.
-- Success response includes \`glb_url\`, a direct public URL to the generated file.
+## What is included
+- \`app.py\`: Gradio interface and generation pipeline.
+- \`requirements.txt\`: Python dependencies.
+- \`run.ipynb\`: beginner-friendly Colab launcher.
+- \`scripts/package_glb.py\`: Blender mesh packaging, root rig, and basic animation.
+- \`openapi_schema.json\`: retained for developers who may want an API integration later; it is not needed for this Gradio workflow.
 
-## Important limitations
-- TripoSR reconstructs an approximate object from a single view. It cannot infer unseen surfaces perfectly; multi-view inputs or a dedicated character workflow are needed for high-fidelity characters.
-- The root armature is a basic editable control rig. The included walk/idle motion animates the whole generated object; it is **not** automatic per-limb skinning or a production skeletal walk cycle.
-- A free Colab T4 runtime is temporary and can disconnect or hit usage limits. A reserved ngrok domain keeps the hostname stable, but it does not keep the Colab runtime alive.
-- The service is intended for personal testing. Do not expose it to untrusted users without authentication, rate limiting, and stronger URL-fetch protections.
-- Never commit ngrok tokens or other secrets to this repository. Store them only in Colab Secrets.
-- The server uses a synchronous generation request; large generations may take several minutes. Keep the Colab runtime active while generating/downloading.
+## Limitations
+- Gradio share links are temporary and normally change after restarting the notebook. Keep the Colab runtime alive while generating.
+- Free Colab GPU availability and session duration are controlled by Google; a T4 is not guaranteed.
+- TripoSR reconstructs an approximate 3D object from one image. It cannot accurately infer hidden sides.
+- The included root armature and walk/idle animation move the whole object. They do not provide separate skeletal animation for arms and legs.
+- The first generation takes longer because the AI model and background-removal model must load.
