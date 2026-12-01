@@ -1,0 +1,35 @@
+name: Build anime character in Blender
+on:
+  push:
+    paths:
+      - 'scripts/build_anime_character.py'
+      - '.github/workflows/build-anime-character.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Blender 5.2.0
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.0-linux-x64.tar.xz
+          mkdir blender
+          tar -xJf blender.tar.xz -C blender --strip-components=1
+          ./blender/blender --background --factory-startup --python-expr "import bpy; print('BLENDER', bpy.app.version_string)"
+      - name: Build model and render
+        run: |
+          set -euo pipefail
+          ./blender/blender --background --factory-startup --python scripts/build_anime_character.py
+      - name: Upload Blender project and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-character-blender-model
+          path: |
+            anime_character.blend
+            character_preview.png
+          if-no-files-found: error
+          retention-days: 14
