@@ -28,7 +28,7 @@ jobs:
       - name: Download Blender 5.2
         run: |
           set -euo pipefail
-          curl -L --fail --retry 6 --retry-all-errors --retry-delay 5 -o blender.tar.xz https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.0-linux-x64.tar.xz
+          curl -L --fail --retry 4 --retry-all-errors --retry-delay 3 --connect-timeout 30 --max-time 600 -o blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.0-linux-x64.tar.xz
           mkdir blender
           tar -xJf blender.tar.xz -C blender --strip-components=1
           ./blender/blender --background --factory-startup --python-expr "import bpy; print('Blender', bpy.app.version_string)"
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.config/blender/5.2/scripts/addons"
-          curl -L --fail https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/addon.py -o "$HOME/.config/blender/5.2/scripts/addons/blender_mcp.py"
+          curl -L --fail --retry 4 --retry-all-errors --retry-delay 3 --connect-timeout 30 --max-time 120 -o "$HOME/.config/blender/5.2/scripts/addons/blender_mcp.py" https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/addon.py
           xvfb-run -a ./blender/blender --factory-startup --python scripts/blender_mcp_smoke.py > blender-mcp.log 2>&1 &
           echo $! > blender.pid
           for i in $(seq 1 60); do
