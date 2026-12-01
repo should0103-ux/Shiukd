@@ -1,23 +1,27 @@
-# One-click Image → 3D → Animated GLB (Google Colab)
+# Shiukd — ChatGPT → Image URL → 3D GLB
 
-No ngrok, no account tokens, no Custom GPT Actions, and no coding.
+## Start the Colab service
+1. Open the [Colab notebook](https://colab.research.google.com/github/should0103-ux/Shiukd/blob/main/run.ipynb).
+2. Choose Runtime → Change runtime type → T4 GPU if available.
+3. Run the notebook from top to bottom.
+4. The last cell starts FastAPI and Gradio, creates a free Cloudflare Quick Tunnel, and prints a live URL plus the exact OpenAPI JSON for GPT Actions.
+5. Copy the printed OpenAPI JSON into GPT editor → Actions → Create new action → Schema.
 
-## Start it
-1. Open the [one-click Google Colab notebook](https://colab.research.google.com/github/should0103-ux/Shiukd/blob/main/run.ipynb).
-2. In Colab choose Runtime → Change runtime type → T4 GPU if one is offered. GPU access is subject to Colab availability.
-3. Run the notebook cells from top to bottom. The final cell starts Gradio with \`share=True\` and prints a clickable public \`gradio.live\` link.
-4. Open that link, upload a picture OR paste a direct image URL, choose an animation, and click **Generate 3D GLB**. Download the resulting GLB from the page.
+Keep the Colab runtime running. Quick Tunnel URLs are temporary and change on restart.
 
-## What is included
-- \`app.py\`: Gradio interface and generation pipeline.
-- \`requirements.txt\`: Python dependencies.
-- \`run.ipynb\`: beginner-friendly Colab launcher.
-- \`scripts/package_glb.py\`: Blender mesh packaging, root rig, and basic animation.
-- \`openapi_schema.json\`: retained for developers who may want an API integration later; it is not needed for this Gradio workflow.
+## API
+- `POST /generate_from_url` accepts JSON with `image_url` and optional `animation_type` (`walk`, `idle`, `turntable`, `none`).
+- A successful response contains `download_url`, a direct public URL to the generated GLB.
+- `GET /health` is a health check.
+- `/docs` is Swagger UI; `/ui` is the Gradio uploader.
 
-## Limitations
-- Gradio share links are temporary and normally change after restarting the notebook. Keep the Colab runtime alive while generating.
-- Free Colab GPU availability and session duration are controlled by Google; a T4 is not guaranteed.
-- TripoSR reconstructs an approximate 3D object from one image. It cannot accurately infer hidden sides.
-- The included root armature and walk/idle animation move the whole object. They do not provide separate skeletal animation for arms and legs.
-- The first generation takes longer because the AI model and background-removal model must load.
+## Important ChatGPT limitation
+The endpoint can only fetch a publicly reachable image URL. ChatGPT Actions do not automatically receive the bytes or a public URL for an image generated as an internal ChatGPT attachment. Therefore an Action cannot reliably take an internally generated image and forward it to this server without an additional publicly accessible image-hosting/transfer step. The GPT instructions cannot remove this platform boundary.
+
+Also, this endpoint performs reconstruction synchronously. TripoSR's first run may take longer than the Custom GPT Action request timeout, so an Action call may time out even while Colab is still processing. A production-ready integration should use a queued job API (submit → poll → download) and persistent hosting rather than a temporary free Colab tunnel.
+
+## Security and reliability
+The free Quick Tunnel needs no account or token, but this starter service has no API authentication or rate limiting. Anyone who obtains the live URL can submit jobs and consume your Colab GPU. Stop the runtime when not in use and do not post the URL publicly. Colab sessions and free GPU availability are not guaranteed.
+
+## Model limitations
+TripoSR reconstructs an approximate object from one view and cannot infer hidden sides accurately. The Blender packaging script adds a basic root animation; it is not a fully rigged character with independently animated limbs.
