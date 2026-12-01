@@ -1,0 +1,54 @@
+name: Full Blender CPU install
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-and-verify:
+    name: Download and verify Blender 5.2.0 (CPU)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download official Blender archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="5.2.0"
+          ARCHIVE="blender-${VERSION}-linux-x64.tar.xz"
+          URL="https://download.blender.org/release/Blender5.2/${ARCHIVE}"
+          mkdir -p output
+          curl --fail --location --retry 3 --output "output/${ARCHIVE}" "${URL}"
+          test -s "output/${ARCHIVE}"
+          echo "BLENDER_ARCHIVE=${ARCHIVE}" >> "$GITHUB_ENV"
+
+      - name: Extract full Blender build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p install
+          tar -xJf "output/${BLENDER_ARCHIVE}" -C install
+          BLENDER_BIN="$(find install -type f -path '*/blender' -perm -u+x | head -n 1)"
+          test -n "$BLENDER_BIN"
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+
+      - name: Verify Blender version and Python API
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${BLENDER_BIN}" --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string); print('RENDER_ENGINES=' + ','.join(sorted(e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items)))" 2>&1 | tee output/verification.log
+          grep -q "BLENDER_VERSION=5.2.0" output/verification.log
+          grep -q "BLENDER_VERSION" output/verification.log
+
+      - name: Save installation archive and logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-linux-x64
+          path: |
+            output/*.tar.xz
+            output/verification.log
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
