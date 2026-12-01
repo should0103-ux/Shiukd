@@ -1,0 +1,7 @@
+/static/*
+!/static/.gitkeep
+/work/
+/TripoSR/
+__pycache__/
+*.pyc
+.env
