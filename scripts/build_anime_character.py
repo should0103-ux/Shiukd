@@ -146,6 +146,7 @@ for o in list(scene.objects):
     elif any(k in o.name.lower() for k in ['jacket','shirt','tie','collar','torso','neck','seam']): coll='COL_Clothing'
     else: coll='COL_Stage'
     c=bpy.data.collections.get(coll) or bpy.data.collections.new(coll)
+    if c.name not in [cc.name for cc in scene.collection.children]: scene.collection.children.link(c)
     if c.name not in [cc.name for cc in o.users_collection]: c.objects.link(o)
     for old in list(o.users_collection):
         if old!=c: old.objects.unlink(o)
