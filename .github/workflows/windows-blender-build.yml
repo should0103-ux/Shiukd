@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: false
       - name: Download Blender 5.2.0 for Windows
         shell: pwsh
         run: |
