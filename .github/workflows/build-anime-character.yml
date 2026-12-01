@@ -20,7 +20,7 @@ jobs:
       - name: Download Blender 5.2.0
         run: |
           set -euo pipefail
-          curl -L --fail --retry 6 --retry-all-errors --retry-delay 5 -o blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.0-linux-x64.tar.xz
+          curl -L --fail --retry 6 --retry-all-errors --retry-delay 5 -o blender.tar.xz https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.0-linux-x64.tar.xz
           mkdir blender
           tar -xJf blender.tar.xz -C blender --strip-components=1
           ./blender/blender --background --factory-startup --python-expr "import bpy; print('BLENDER', bpy.app.version_string)"
