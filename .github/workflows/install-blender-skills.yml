@@ -52,11 +52,32 @@ jobs:
           These are AI-agent instructions and helper scripts; Blender does not load SKILL.md files as add-ons.
           EOF
 
+      - name: Install RobLe3 cc-blender-skill pack
+        run: |
+          git clone --depth 1 https://github.com/RobLe3/cc-blender-skill.git /tmp/cc-blender-skill
+          test -d /tmp/cc-blender-skill/plugin/skills/text-to-blender
+          mkdir -p .claude/skills .agents/skills .cursor/skills vendor
+          cp -a /tmp/cc-blender-skill/plugin/skills/. .claude/skills/
+          cp -a /tmp/cc-blender-skill/plugin/skills/. .agents/skills/
+          cp -a /tmp/cc-blender-skill/plugin/skills/. .cursor/skills/
+          rm -rf vendor/RobLe3-cc-blender-skill
+          cp -a /tmp/cc-blender-skill vendor/RobLe3-cc-blender-skill
+          cp /tmp/cc-blender-skill/LICENSE ./ROBLE3_CC_BLENDER_SKILL_LICENSE
+          cat > ./ROBLE3_CC_BLENDER_SKILL_README.md <<'EOF'
+          # RobLe3 cc-blender-skill
+
+          Installed from https://github.com/RobLe3/cc-blender-skill
+          Version: 1.4.0 upstream at installation time; 30 chain-loadable skills.
+          Skill files are mirrored into .claude/skills, .agents/skills, and .cursor/skills.
+          Full upstream plugin source, scripts, references, and assets are preserved in vendor/RobLe3-cc-blender-skill.
+          These are agent instructions and helper scripts, not a live Blender MCP server or Blender add-on by themselves.
+          EOF
+
       - name: Commit installed skills
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .claude/skills .agents/skills .cursor/skills vendor/EL4CTEO-blender-skills EL4CTEO_BLENDER_SKILLS_LICENSE EL4CTEO_BLENDER_SKILLS_README.md BLENDER_SKILLS_GUIDE.md BLENDER_SKILLS_QUICKSTART.md BLENDER_SKILLS_LICENSE
+          git add .claude/skills .agents/skills .cursor/skills vendor/EL4CTEO-blender-skills vendor/RobLe3-cc-blender-skill EL4CTEO_BLENDER_SKILLS_LICENSE EL4CTEO_BLENDER_SKILLS_README.md ROBLE3_CC_BLENDER_SKILL_LICENSE ROBLE3_CC_BLENDER_SKILL_README.md BLENDER_SKILLS_GUIDE.md BLENDER_SKILLS_QUICKSTART.md BLENDER_SKILLS_LICENSE
           if git diff --cached --quiet; then
             echo "Skills are already up to date."
           else
