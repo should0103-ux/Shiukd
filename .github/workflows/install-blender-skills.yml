@@ -1,0 +1,44 @@
+name: Install Blender Skills Pack
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/install-blender-skills.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  install-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download upstream Blender Skills
+        run: |
+          git clone --depth 1 https://github.com/arjun988/blender-skills.git /tmp/blender-skills
+          test -d /tmp/blender-skills/.claude/skills
+          mkdir -p .claude .cursor
+          rm -rf .claude/skills .cursor/skills
+          cp -a /tmp/blender-skills/.claude/skills .claude/skills
+          mkdir -p .cursor/skills
+          cp -a /tmp/blender-skills/.claude/skills/. .cursor/skills/
+          cp /tmp/blender-skills/SKILLS_GUIDE.md ./BLENDER_SKILLS_GUIDE.md
+          cp /tmp/blender-skills/QUICKSTART.md ./BLENDER_SKILLS_QUICKSTART.md
+          cp /tmp/blender-skills/LICENSE ./BLENDER_SKILLS_LICENSE
+
+      - name: Commit installed skills
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .claude/skills .cursor/skills BLENDER_SKILLS_GUIDE.md BLENDER_SKILLS_QUICKSTART.md BLENDER_SKILLS_LICENSE
+          if git diff --cached --quiet; then
+            echo "Skills are already up to date."
+          else
+            git commit -m "Install Blender specialist skills pack"
+            git push
+          fi
