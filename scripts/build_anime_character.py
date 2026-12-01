@@ -47,7 +47,7 @@ def tapered_lock(name, points, widths, material):
     bev=ob.modifiers.new('Rounded edges','BEVEL'); bev.width=.025; bev.segments=2
     ob.modifiers.new('Smooth normals','WEIGHTED_NORMAL'); return ob
 # torso and neck
-uv('Upper torso / jacket',(0,0,1.12),(0.91,.47,.94),cloth)
+uv('Upper torso / jacket',(0,0,1.05),(1.05,.48,.88),cloth)
 uv('Neck',(0,-.02,2.05),(.29,.29,.52),skin)
 # shirt front bib
 uv('Shirt front',(0,-.405,1.52),(.48,.105,.67),shirt)
@@ -64,7 +64,7 @@ poly_piece('Right jacket lapel',[(.65,-.57,1.95),(.18,-.58,1.77),(.42,-.62,1.10)
 poly_piece('Left shirt collar',[(-.34,-.56,2.02),(0,-.62,1.86),(-.30,-.65,1.52),(-.52,-.57,1.82)],shirt,.045)
 poly_piece('Right shirt collar',[(.34,-.56,2.02),(0,-.62,1.86),(.30,-.65,1.52),(.52,-.57,1.82)],shirt,.045)
 # tie knot and tapered tie
-uv('Tie knot',(0,-.68,1.83),(.13,.075,.16),tie,32,20)
+uv('Tie knot',(0,-.68,1.83),(.10,.06,.11),tie,32,20)
 poly_piece('Tie blade',[(-.12,-.68,1.72),(.12,-.68,1.72),(.21,-.68,.86),(0,-.70,.68),(-.21,-.68,.86)],tie,.055)
 # head main form and jaw
 uv('Head',(0,-.08,3.22),(.76,.66,1.02),skin,64,48)
@@ -75,7 +75,7 @@ for x in [-.75,.75]:
     uv('Ear',(x,-.12,3.18),(.17,.18,.28),skin,32,24)
     uv('Ear inner',(x,-.277,3.18),(.075,.035,.15),skin_hi,24,16)
 # hair cap large dome
-uv('Hair crown',(0,.0,3.91),(.86,.73,.62),hair,64,40)
+uv('Hair crown',(0,.0,3.98),(.88,.67,.58),hair,64,40)
 # back hair mass
 uv('Back hair',(0,.27,3.38),(.82,.52,.86),hair,48,32)
 # side locks
@@ -97,17 +97,17 @@ bangs=[
 for i,p in enumerate(bangs):
     tapered_lock(f'Front fringe {i+1}',p,[.32,.27,.012],hair if i%2==0 else hair_hi)
 # upward crown cowlick
-tapered_lock('Distinctive crown flick',[(.18,-.16,4.28),(.30,-.18,4.65),(.55,-.10,4.91)],[.22,.12,.008],hair)
+tapered_lock('Distinctive crown flick',[(-.10,-.12,4.45),(-.02,-.14,4.78),(.28,-.12,5.02)],[.20,.11,.006],hair)
 # eyebrows, eyes: set on front plane (-Y)
 for side in [-1,1]:
     x=side*.32
     # eye socket/lid
-    uv('Eye shape',(x,-.682,3.37),(.255,.055,.12),eye_white,40,24)
-    uv('Iris',(x+side*.015,-.738,3.365),(.085,.035,.092),iris,32,24)
-    uv('Pupil',(x+side*.015,-.769,3.37),(.039,.018,.052),pupil,24,16)
+    uv('Eye shape',(x,-.682,3.39),(.235,.055,.082),eye_white,40,24)
+    uv('Iris',(x+side*.015,-.738,3.385),(.070,.035,.070),iris,32,24)
+    uv('Pupil',(x+side*.015,-.769,3.385),(.032,.018,.043),pupil,24,16)
     uv('Eye catchlight',(x-.02,-.786,3.405),(.018,.012,.02),eye_white,16,12)
-    curve('Upper eyelid',[(x-.25,-.72,3.39),(x,-.75,3.48),(x+.24,-.70,3.39)],.025,hair)
-    curve('Lower eyelid',[(x-.20,-.70,3.32),(x,-.73,3.29),(x+.19,-.70,3.32)],.009,skin_hi)
+    curve('Upper eyelid',[(x-.24,-.72,3.40),(x-.08,-.75,3.46),(x+.10,-.75,3.45),(x+.23,-.70,3.39)],.025,hair)
+    curve('Lower eyelid',[(x-.18,-.70,3.34),(x,-.73,3.32),(x+.18,-.70,3.34)],.009,skin_hi)
     # brows
     curve('Expressive eyebrow',[(x-.22,-.68,3.66),(x,-.72,3.72),(x+.20,-.68,3.68)],.027,hair)
 # nose bridge and tip subtle
@@ -132,10 +132,10 @@ area('LGT_Rim',(1.5,3.2,5.8),850,(.55,.7,1.0),3,(0,0,3.0))
 scene=bpy.context.scene
 scene.render.engine='BLENDER_EEVEE'
 scene.eevee.taa_render_samples=48
-scene.render.resolution_x=1200; scene.render.resolution_y=1500; scene.render.resolution_percentage=100
+scene.render.resolution_x=1228; scene.render.resolution_y=1536; scene.render.resolution_percentage=75
 scene.render.image_settings.file_format='PNG'; scene.render.film_transparent=False
 scene.world.color=(.025,.025,.025)
-scene.view_settings.view_transform='AgX'
+scene.view_settings.view_transform='Standard'
 scene.render.filepath=os.path.abspath('character_preview.png')
 # organize collections by object type
 for o in list(scene.objects):
@@ -153,6 +153,6 @@ for o in list(scene.objects):
 # select root/head for easy inspection
 bpy.ops.object.select_all(action='DESELECT')
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('anime_character.blend'))
-bpy.ops.render.render(write_still=True)
+bpy.ops.render.render(write_still=True)\n# Save a clean reference-front camera and QA inventory.\nwith open('character_qa.txt','w') as f:\n    meshes=[o for o in scene.objects if o.type=='MESH']\n    f.write(f'objects={len(scene.objects)}\\nmesh_objects={len(meshes)}\\ntriangles={sum(len(p.vertices)-2 for o in meshes for p in o.data.polygons)}\\n')\n    f.write('Visual review required against original drawing; do not treat as exact likeness without overlay validation.\\n')
 print('MODEL_CREATED=anime_character.blend')
 print('PREVIEW_CREATED=character_preview.png')
