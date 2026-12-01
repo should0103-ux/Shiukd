@@ -151,8 +151,6 @@ for o in list(scene.objects):
         if old!=c: old.objects.unlink(o)
 # select root/head for easy inspection
 bpy.ops.object.select_all(action='DESELECT')
-head=bpy.data.objects.get('Head')
-if head: head.select_set(True); bpy.context.view_layer.objects.active=head
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('anime_character.blend'))
 bpy.ops.render.render(write_still=True)
 print('MODEL_CREATED=anime_character.blend')
