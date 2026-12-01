@@ -17,3 +17,4 @@ moderngl
 imageio
 opencv-python-headless
 scipy
+gradio==5.23.1
