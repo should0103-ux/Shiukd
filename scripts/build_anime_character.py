@@ -85,9 +85,9 @@ for x in [-.75,.75]:
     uv('Ear',(x,-.10,3.22),(.12,.13,.21),skin,32,24)
     uv('Ear inner',(x,-.215,3.22),(.045,.02,.11),skin_hi,24,16)
 # hair cap large dome
-uv('Hair crown',(0,.02,4.00),(.83,.62,.54),hair,64,40)
+uv('Hair crown',(0,.02,4.00),(.78,.57,.48),hair,64,40)
 # back hair mass
-uv('Back hair',(0,.25,3.42),(.79,.48,.78),hair,48,32)
+uv('Back hair',(0,.25,3.42),(.74,.43,.70),hair,48,32)
 # side locks
 for side in [-1,1]:
     for i in range(3):
@@ -95,7 +95,7 @@ for side in [-1,1]:
         z=3.58-i*.27
         tapered_lock(('L' if side<0 else 'R')+f' side lock {i}',
           [(side*.54,-.51,z+.42),(x,-.58,z+.10),(side*(.84+i*.035),-.43,z-.30)],
-          [.24,.19,.012],hair if i!=1 else hair_hi)
+          [.15,.105,.006],hair if i!=1 else hair_hi)
 # layered bangs across forehead: sweeping uneven fringe
 bangs=[
  [(-.68,-.57,4.08),(-.53,-.69,3.83),(-.50,-.70,3.36)],
@@ -105,14 +105,14 @@ bangs=[
  [(.40,-.58,4.16),(.59,-.67,3.82),(.65,-.60,3.48)]
 ]
 for i,p in enumerate(bangs):
-    tapered_lock(f'Front fringe {i+1}',p,[.32,.27,.012],hair if i%2==0 else hair_hi)
+    tapered_lock(f'Front fringe {i+1}',p,[.19,.135,.006],hair if i%2==0 else hair_hi)
 # upward crown cowlick
 tapered_lock('Distinctive crown flick',[(-.10,-.12,4.45),(-.02,-.14,4.78),(.28,-.12,5.02)],[.20,.11,.006],hair)
 # eyebrows, eyes: set on front plane (-Y)
 for side in [-1,1]:
     x=side*.32
     # eye socket/lid
-    uv('Eye shape',(x,-.555,3.39),(.205,.04,.070),eye_white,40,24)
+    uv('Eye shape',(x,-.555,3.39),(.19,.035,.052),eye_white,40,24)
     uv('Iris',(x+side*.015,-.598,3.385),(.060,.026,.062),iris,32,24)
     uv('Pupil',(x+side*.015,-.622,3.385),(.029,.014,.038),pupil,24,16)
     uv('Eye catchlight',(x-.02,-.638,3.405),(.012,.008,.014),eye_white,16,12)
