@@ -1,0 +1,76 @@
+name: Image to 3D model (TripoSR)
+on:
+  workflow_dispatch:
+    inputs:
+      image_url:
+        description: Public direct image URL (PNG/JPG/WebP)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  image-to-3d:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv python3-dev build-essential libegl1 libgl1 libgl1-mesa-dri libgles2
+      - name: Set up Python and install TripoSR
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install git+https://github.com/VAST-AI-Research/TripoSR.git rembg onnxruntime requests pillow
+      - name: Generate mesh from reference image
+        env:
+          IMAGE_URL: ${{ inputs.image_url }}
+        run: |
+          set -euo pipefail
+          . .venv/bin/activate
+          python scripts/image_to_3d_triposr.py --image-url "$IMAGE_URL" --output generated_character.obj
+          test -s generated_character.obj
+      - name: Install Blender
+        run: |
+          curl -L --fail --retry 5 -o blender.tar.xz https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.0-linux-x64.tar.xz
+          mkdir blender
+          tar -xJf blender.tar.xz -C blender --strip-components=1
+      - name: Package mesh into Blender project and render preview
+        run: |
+          cat > package_mesh.py <<'PY'
+          import bpy, os
+          bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
+          bpy.ops.wm.obj_import(filepath=os.path.abspath('generated_character.obj'))
+          for obj in bpy.context.selected_objects:
+              obj.name='TripoSR generated mesh'
+              if obj.type=='MESH':
+                  for poly in obj.data.polygons: poly.use_smooth=True
+          bpy.ops.object.camera_add(location=(3,-6,2.5))
+          cam=bpy.context.object
+          cam.rotation_euler=(0.25,0,0.45)
+          bpy.context.scene.camera=cam
+          bpy.ops.object.light_add(type='AREA',location=(1,-4,5))
+          bpy.context.object.data.energy=900
+          scene=bpy.context.scene
+          scene.render.engine='BLENDER_EEVEE'
+          scene.render.resolution_x=1024; scene.render.resolution_y=1024; scene.render.resolution_percentage=100
+          scene.render.filepath=os.path.abspath('image3d_preview.png')
+          bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('image_to_3d.blend'))
+          bpy.ops.render.render(write_still=True)
+          PY
+          ./blender/blender --background --factory-startup --python package_mesh.py
+          test -s image_to_3d.blend
+          test -s image3d_preview.png
+      - name: Upload generated model
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-to-3d-result
+          path: |
+            generated_character.obj
+            image_to_3d.blend
+            image3d_preview.png
+            source_reference.png
+          retention-days: 14
