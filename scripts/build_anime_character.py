@@ -46,6 +46,12 @@ def tapered_lock(name, points, widths, material):
     return ob
 # torso and neck
 uv('Upper torso / jacket',(0,.02,1.12),(1.02,.39,.70),cloth)
+# Rounded tailored shoulder/sleeve volumes instead of a single featureless torso mass.
+for side in [-1,1]:
+    sleeve=uv(('Left' if side<0 else 'Right')+' jacket shoulder',(side*.78,-.015,1.42),(.43,.40,.48),cloth,48,32)
+    sleeve.rotation_euler[1]=side*.18
+    # Subtle cuff seam near the lower outer sleeve.
+    curve(('Left' if side<0 else 'Right')+' sleeve cuff',[(side*.91,-.32,1.16),(side*.98,-.35,1.22),(side*1.02,-.28,1.30)],.012,seam)
 uv('Neck',(0,-.02,2.03),(.24,.23,.46),skin)
 # shirt front bib
 uv('Shirt front',(0,-.365,1.52),(.39,.08,.58),shirt)
@@ -119,6 +125,11 @@ for i, p in enumerate([
 button_mat=mat('Antique graphite button',(.22,.24,.27),.28,.35)
 for z in [1.43,1.20]:
     uv('Jacket button',(0,-.49,z),(.045,.025,.045),button_mat,24,16)
+# Secondary narrow locks create a more layered silhouette around the crown and temples.
+for i, side in enumerate([-1,1]):
+    tapered_lock(('Left' if side<0 else 'Right')+f' crown layer {i+1}',
+      [(side*.28,-.34,4.32),(side*.48,-.49,4.12),(side*.70,-.45,3.82)],
+      [.115,.075,.004],hair_hi if i==0 else hair)
 # upward crown cowlick
 tapered_lock('Distinctive crown flick',[(-.10,-.12,4.45),(-.02,-.14,4.78),(.28,-.12,5.02)],[.20,.11,.006],hair)
 # eyebrows, eyes: set on front plane (-Y)
@@ -155,9 +166,9 @@ area('LGT_Rim',(1.5,3.2,5.8),850,(.55,.7,1.0),3,(0,0,3.0))
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.device='CPU'
-scene.cycles.samples=24
+scene.cycles.samples=48
 scene.cycles.use_denoising=True
-scene.render.resolution_x=1228; scene.render.resolution_y=1536; scene.render.resolution_percentage=75
+scene.render.resolution_x=1228; scene.render.resolution_y=1536; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'; scene.render.film_transparent=False
 scene.world.color=(.025,.025,.025)
 scene.view_settings.view_transform='Standard'
