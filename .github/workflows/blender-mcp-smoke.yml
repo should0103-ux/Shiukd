@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/blender-mcp-smoke.yml'
       - 'scripts/blender_mcp_smoke.py'
+      - 'scripts/blender_mcp_smoke_client.py'
   workflow_dispatch:
 permissions:
   contents: read
