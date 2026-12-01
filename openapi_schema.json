@@ -1,21 +1,20 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Image-to-3D Animation API",
+    "title": "Shiukd Image-to-3D API",
     "version": "1.0.0",
-    "description": "Generate a GLB from an image URL using TripoSR and Blender. Replace the server URL with your reserved ngrok HTTPS domain."
+    "description": "Runtime-generated schema: replace the server URL with the current Cloudflare Quick Tunnel URL printed by run.ipynb."
   },
   "servers": [
     {
-      "url": "https://YOUR-NGROK-STATIC-DOMAIN.ngrok.app",
-      "description": "Replace with your reserved ngrok static domain"
+      "url": "https://YOUR-CURRENT-TRY-CLOUDFLARE-URL.trycloudflare.com"
     }
   ],
   "paths": {
     "/health": {
       "get": {
         "operationId": "healthCheck",
-        "summary": "Check the Colab generation server",
+        "summary": "Check server",
         "responses": {
           "200": {
             "description": "Server status",
@@ -24,21 +23,16 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "status": {
-                      "type": "string"
+                    "ok": {
+                      "type": "boolean"
                     },
                     "device": {
                       "type": "string"
                     },
-                    "cuda_available": {
+                    "public_base_url_configured": {
                       "type": "boolean"
                     }
-                  },
-                  "required": [
-                    "status",
-                    "device",
-                    "cuda_available"
-                  ]
+                  }
                 }
               }
             }
@@ -46,11 +40,10 @@
         }
       }
     },
-    "/generate": {
+    "/generate_from_url": {
       "post": {
-        "operationId": "generateAnimatedGLB",
-        "summary": "Generate an animated 3D GLB from an image",
-        "description": "Pass a publicly accessible image URL. The server removes the background, reconstructs a mesh with TripoSR, and exports a GLB with a basic root rig and optional looped animation.",
+        "operationId": "generateFromUrl",
+        "summary": "Generate an animated GLB from a public image URL",
         "requestBody": {
           "required": true,
           "content": {
@@ -62,7 +55,7 @@
                   "image_url": {
                     "type": "string",
                     "format": "uri",
-                    "description": "Public HTTP or HTTPS image URL"
+                    "description": "Direct, publicly reachable HTTP or HTTPS image URL"
                   },
                   "animation_type": {
                     "type": "string",
@@ -84,7 +77,7 @@
         },
         "responses": {
           "200": {
-            "description": "Generated GLB",
+            "description": "GLB generation completed",
             "content": {
               "application/json": {
                 "schema": {
@@ -92,42 +85,34 @@
                   "properties": {
                     "status": {
                       "type": "string",
-                      "const": "success"
+                      "const": "completed"
                     },
-                    "filename": {
+                    "file_name": {
                       "type": "string"
                     },
-                    "animation_type": {
-                      "type": "string"
-                    },
-                    "device": {
-                      "type": "string"
-                    },
-                    "glb_url": {
+                    "download_url": {
                       "type": "string",
                       "format": "uri"
                     },
-                    "notes": {
+                    "note": {
                       "type": "string"
                     }
                   },
                   "required": [
                     "status",
-                    "filename",
-                    "animation_type",
-                    "device",
-                    "glb_url",
-                    "notes"
+                    "file_name",
+                    "download_url",
+                    "note"
                   ]
                 }
               }
             }
           },
           "422": {
-            "description": "Invalid request"
+            "description": "Invalid input"
           },
           "500": {
-            "description": "Generation or Blender export failed"
+            "description": "Image reconstruction or Blender export failed"
           }
         }
       }
