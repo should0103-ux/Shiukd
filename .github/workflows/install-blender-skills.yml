@@ -31,11 +31,32 @@ jobs:
           cp /tmp/blender-skills/QUICKSTART.md ./BLENDER_SKILLS_QUICKSTART.md
           cp /tmp/blender-skills/LICENSE ./BLENDER_SKILLS_LICENSE
 
+      - name: Install EL4CTEO Blender Agent Skills
+        run: |
+          git clone --depth 1 https://github.com/EL4CTEO/blender-skills.git /tmp/el4cteo-blender-skills
+          test -d /tmp/el4cteo-blender-skills/skills/blender-core
+          mkdir -p .claude/skills .agents/skills .cursor/skills
+          cp -a /tmp/el4cteo-blender-skills/skills/. .claude/skills/
+          cp -a /tmp/el4cteo-blender-skills/skills/. .agents/skills/
+          cp -a /tmp/el4cteo-blender-skills/skills/. .cursor/skills/
+          mkdir -p vendor
+          rm -rf vendor/EL4CTEO-blender-skills
+          cp -a /tmp/el4cteo-blender-skills vendor/EL4CTEO-blender-skills
+          cp /tmp/el4cteo-blender-skills/LICENSE ./EL4CTEO_BLENDER_SKILLS_LICENSE
+          cat > ./EL4CTEO_BLENDER_SKILLS_README.md <<'EOF'
+          # EL4CTEO Blender Agent Skills
+
+          Installed from https://github.com/EL4CTEO/blender-skills
+          Includes 28 agent skills under .claude/skills, .agents/skills, and .cursor/skills.
+          Full upstream source, references, scripts and assets are preserved in vendor/EL4CTEO-blender-skills.
+          These are AI-agent instructions and helper scripts; Blender does not load SKILL.md files as add-ons.
+          EOF
+
       - name: Commit installed skills
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .claude/skills .cursor/skills BLENDER_SKILLS_GUIDE.md BLENDER_SKILLS_QUICKSTART.md BLENDER_SKILLS_LICENSE
+          git add .claude/skills .agents/skills .cursor/skills vendor/EL4CTEO-blender-skills EL4CTEO_BLENDER_SKILLS_LICENSE EL4CTEO_BLENDER_SKILLS_README.md BLENDER_SKILLS_GUIDE.md BLENDER_SKILLS_QUICKSTART.md BLENDER_SKILLS_LICENSE
           if git diff --cached --quiet; then
             echo "Skills are already up to date."
           else
