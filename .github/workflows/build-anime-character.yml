@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: blender-anime-build
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -28,12 +31,15 @@ jobs:
         run: |
           set -euo pipefail
           ./blender/blender --background --factory-startup --python scripts/build_anime_character.py
-      - name: Upload Blender project and preview
+          test -s anime_character.blend
+          test -s character_preview.png
+      - name: Upload Blender project, preview and QA report
         uses: actions/upload-artifact@v4
         with:
           name: anime-character-blender-model
           path: |
             anime_character.blend
             character_preview.png
+            character_qa.txt
           if-no-files-found: error
           retention-days: 14
