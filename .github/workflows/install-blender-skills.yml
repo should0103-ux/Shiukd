@@ -41,7 +41,7 @@ jobs:
           cp -a /tmp/el4cteo-blender-skills/skills/. .cursor/skills/
           mkdir -p vendor
           rm -rf vendor/EL4CTEO-blender-skills
-          cp -a /tmp/el4cteo-blender-skills vendor/EL4CTEO-blender-skills
+          cp -a /tmp/el4cteo-blender-skills vendor/EL4CTEO-blender-skills\n          rm -rf vendor/EL4CTEO-blender-skills/.git
           cp /tmp/el4cteo-blender-skills/LICENSE ./EL4CTEO_BLENDER_SKILLS_LICENSE
           cat > ./EL4CTEO_BLENDER_SKILLS_README.md <<'EOF'
           # EL4CTEO Blender Agent Skills
@@ -61,7 +61,7 @@ jobs:
           cp -a /tmp/cc-blender-skill/plugin/skills/. .agents/skills/
           cp -a /tmp/cc-blender-skill/plugin/skills/. .cursor/skills/
           rm -rf vendor/RobLe3-cc-blender-skill
-          cp -a /tmp/cc-blender-skill vendor/RobLe3-cc-blender-skill
+          cp -a /tmp/cc-blender-skill vendor/RobLe3-cc-blender-skill\n          rm -rf vendor/RobLe3-cc-blender-skill/.git
           cp /tmp/cc-blender-skill/LICENSE ./ROBLE3_CC_BLENDER_SKILL_LICENSE
           cat > ./ROBLE3_CC_BLENDER_SKILL_README.md <<'EOF'
           # RobLe3 cc-blender-skill
