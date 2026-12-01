@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build:
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - name: Download Blender 5.2.0 for Windows
