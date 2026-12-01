@@ -153,6 +153,11 @@ for o in list(scene.objects):
 # select root/head for easy inspection
 bpy.ops.object.select_all(action='DESELECT')
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('anime_character.blend'))
-bpy.ops.render.render(write_still=True)\n# Save a clean reference-front camera and QA inventory.\nwith open('character_qa.txt','w') as f:\n    meshes=[o for o in scene.objects if o.type=='MESH']\n    f.write(f'objects={len(scene.objects)}\\nmesh_objects={len(meshes)}\\ntriangles={sum(len(p.vertices)-2 for o in meshes for p in o.data.polygons)}\\n')\n    f.write('Visual review required against original drawing; do not treat as exact likeness without overlay validation.\\n')
+bpy.ops.render.render(write_still=True)
+# QA inventory
+with open('character_qa.txt','w') as f:
+    meshes=[o for o in scene.objects if o.type=='MESH']
+    f.write('objects=%d\\nmesh_objects=%d\\ntriangles=%d\\n' % (len(scene.objects),len(meshes),sum(len(p.vertices)-2 for o in meshes for p in o.data.polygons)))
+    f.write('Front camera render produced; compare manually against source sketch before claiming exact match.\\n')
 print('MODEL_CREATED=anime_character.blend')
 print('PREVIEW_CREATED=character_preview.png')
