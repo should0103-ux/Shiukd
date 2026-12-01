@@ -30,6 +30,7 @@ jobs:
           with open("openapi_schema.json", encoding="utf-8") as f:
               spec = json.load(f)
           assert spec["openapi"] == "3.1.0"
-          assert "/generate" in spec["paths"]
+          assert "/generate_from_url" in spec["paths"]
+          assert "trycloudflare.com" in spec["servers"][0]["url"]
           print("Notebook and OpenAPI schema are valid JSON.")
           PY
