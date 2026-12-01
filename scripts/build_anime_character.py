@@ -106,6 +106,19 @@ bangs=[
 ]
 for i,p in enumerate(bangs):
     tapered_lock(f'Front fringe {i+1}',p,[.19,.135,.006],hair if i%2==0 else hair_hi)
+# Fine sculpt-like strand accents across the fringe for layered anime hair.
+for i, p in enumerate([
+    [(-.58,-.705,3.91),(-.52,-.735,3.70),(-.50,-.72,3.48)],
+    [(-.32,-.748,3.98),(-.24,-.77,3.73),(-.16,-.77,3.52)],
+    [(-.04,-.775,4.00),(.04,-.785,3.76),(.10,-.77,3.57)],
+    [(.25,-.75,3.96),(.34,-.77,3.72),(.42,-.735,3.54)],
+    [(.51,-.69,3.88),(.59,-.71,3.67),(.63,-.66,3.52)]
+]):
+    tapered_lock(f'Fringe fine strand {i+1}',p,[.028,.018,.002],hair_hi)
+# Small tailored jacket buttons add scale and a readable clothing finish.
+button_mat=mat('Antique graphite button',(.22,.24,.27),.28,.35)
+for z in [1.43,1.20]:
+    uv('Jacket button',(0,-.49,z),(.045,.025,.045),button_mat,24,16)
 # upward crown cowlick
 tapered_lock('Distinctive crown flick',[(-.10,-.12,4.45),(-.02,-.14,4.78),(.28,-.12,5.02)],[.20,.11,.006],hair)
 # eyebrows, eyes: set on front plane (-Y)
