@@ -35,22 +35,20 @@ def curve(name, pts, radius, material, resolution=12):
         b.co=co; b.handle_left_type='AUTO'; b.handle_right_type='AUTO'
     o=bpy.data.objects.new(name,c); bpy.context.collection.objects.link(o); o.data.materials.append(material); return o
 def tapered_lock(name, points, widths, material):
-    # ribbon-like tapered hair lock, front-facing toward -Y
-    verts=[]; faces=[]
-    for (x,y,z),w in zip(points,widths):
-        verts.extend([(x-w/2,y,z),(x+w/2,y,z)])
-    for i in range(len(points)-1):
-        a=2*i; faces.append((a,a+1,a+3,a+2))
-    me=bpy.data.meshes.new(name); me.from_pydata(verts,[],faces); me.materials.append(material)
-    ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob)
-    sol=ob.modifiers.new('Hair volume','SOLIDIFY'); sol.thickness=.055
-    bev=ob.modifiers.new('Rounded edges','BEVEL'); bev.width=.025; bev.segments=2
-    ob.modifiers.new('Smooth normals','WEIGHTED_NORMAL'); return ob
+    # Smooth tapered tubular lock; individual strands stay rounded rather than flat polygon ribbons.
+    cu=bpy.data.curves.new(name,'CURVE'); cu.dimensions='3D'; cu.resolution_u=24; cu.bevel_resolution=5
+    cu.bevel_depth=max(widths)*.48
+    sp=cu.splines.new('BEZIER'); sp.bezier_points.add(len(points)-1)
+    mx=max(widths)
+    for bp,co,w in zip(sp.bezier_points,points,widths):
+        bp.co=co; bp.radius=max(.015,w/mx); bp.handle_left_type='AUTO'; bp.handle_right_type='AUTO'
+    ob=bpy.data.objects.new(name,cu); bpy.context.collection.objects.link(ob); ob.data.materials.append(material)
+    return ob
 # torso and neck
-uv('Upper torso / jacket',(0,0,1.05),(1.05,.48,.88),cloth)
-uv('Neck',(0,-.02,2.05),(.29,.29,.52),skin)
+uv('Upper torso / jacket',(0,.02,1.12),(1.02,.39,.70),cloth)
+uv('Neck',(0,-.02,2.03),(.24,.23,.46),skin)
 # shirt front bib
-uv('Shirt front',(0,-.405,1.52),(.48,.105,.67),shirt)
+uv('Shirt front',(0,-.365,1.52),(.39,.08,.58),shirt)
 # jacket lapels, two angular tailored pieces
 def poly_piece(name, verts, material, thickness=.075):
     me=bpy.data.meshes.new(name); me.from_pydata(verts,[],[tuple(range(len(verts)))]); me.materials.append(material)
@@ -61,23 +59,35 @@ def poly_piece(name, verts, material, thickness=.075):
 poly_piece('Left jacket lapel',[(-.65,-.57,1.95),(-.18,-.58,1.77),(-.40,-.62,1.12),(-.78,-.54,1.54)],cloth)
 poly_piece('Right jacket lapel',[(.65,-.57,1.95),(.18,-.58,1.77),(.42,-.62,1.10),(.80,-.54,1.5)],cloth)
 # collar points
-poly_piece('Left shirt collar',[(-.34,-.56,2.02),(0,-.62,1.86),(-.30,-.65,1.52),(-.52,-.57,1.82)],shirt,.045)
-poly_piece('Right shirt collar',[(.34,-.56,2.02),(0,-.62,1.86),(.30,-.65,1.52),(.52,-.57,1.82)],shirt,.045)
+poly_piece('Left shirt collar',[(-.23,-.46,1.98),(0,-.51,1.85),(-.21,-.53,1.57),(-.36,-.48,1.80)],shirt,.035)
+poly_piece('Right shirt collar',[(.23,-.46,1.98),(0,-.51,1.85),(.21,-.53,1.57),(.36,-.48,1.80)],shirt,.035)
 # tie knot and tapered tie
-uv('Tie knot',(0,-.68,1.83),(.10,.06,.11),tie,32,20)
-poly_piece('Tie blade',[(-.12,-.68,1.72),(.12,-.68,1.72),(.21,-.68,.86),(0,-.70,.68),(-.21,-.68,.86)],tie,.055)
-# head main form and jaw
-uv('Head',(0,-.08,3.22),(.76,.66,1.02),skin,64,48)
-# jaw subtle chin overlay
-uv('Chin',(0,-.37,2.68),(.43,.36,.30),skin,48,32)
+uv('Tie knot',(0,-.56,1.84),(.075,.045,.085),tie,32,20)
+poly_piece('Tie blade',[(-.07,-.57,1.72),(.07,-.57,1.72),(.13,-.57,.88),(0,-.59,.72),(-.13,-.57,.88)],tie,.035)
+# Sculpted tapered face: wide upper cheeks, narrow lower jaw, pointed chin.
+rings=[(2.48,.07,.13),(2.58,.19,.22),(2.73,.32,.31),(2.92,.45,.39),(3.18,.56,.46),(3.48,.64,.49),(3.76,.64,.47),(3.98,.52,.40),(4.14,.27,.24),(4.19,.06,.08)]
+verts=[]; faces=[]; N=64
+for z,rx,ry in rings:
+    for j in range(N):
+        a=2*math.pi*j/N
+        verts.append((rx*math.cos(a),-.02+ry*math.sin(a),z))
+for i in range(len(rings)-1):
+    for j in range(N):
+        a=i*N+j; b=i*N+(j+1)%N
+        faces.append((a,b,b+N,a+N))
+faces.extend([tuple(range(N-1,-1,-1)),tuple((len(rings)-1)*N+j for j in range(N))])
+me=bpy.data.meshes.new('Sculpted tapered head'); me.from_pydata(verts,[],faces); me.materials.append(skin); me.update()
+head=bpy.data.objects.new('Head | sculpted tapered jaw',me); bpy.context.collection.objects.link(head)
+sub=head.modifiers.new('Smooth sculpt surface','SUBSURF'); sub.levels=2
+for p in me.polygons:p.use_smooth=True
 # ears
 for x in [-.75,.75]:
-    uv('Ear',(x,-.12,3.18),(.17,.18,.28),skin,32,24)
-    uv('Ear inner',(x,-.277,3.18),(.075,.035,.15),skin_hi,24,16)
+    uv('Ear',(x,-.10,3.22),(.12,.13,.21),skin,32,24)
+    uv('Ear inner',(x,-.215,3.22),(.045,.02,.11),skin_hi,24,16)
 # hair cap large dome
-uv('Hair crown',(0,.0,3.98),(.88,.67,.58),hair,64,40)
+uv('Hair crown',(0,.02,4.00),(.83,.62,.54),hair,64,40)
 # back hair mass
-uv('Back hair',(0,.27,3.38),(.82,.52,.86),hair,48,32)
+uv('Back hair',(0,.25,3.42),(.79,.48,.78),hair,48,32)
 # side locks
 for side in [-1,1]:
     for i in range(3):
@@ -102,19 +112,19 @@ tapered_lock('Distinctive crown flick',[(-.10,-.12,4.45),(-.02,-.14,4.78),(.28,-
 for side in [-1,1]:
     x=side*.32
     # eye socket/lid
-    uv('Eye shape',(x,-.682,3.39),(.235,.055,.082),eye_white,40,24)
-    uv('Iris',(x+side*.015,-.738,3.385),(.070,.035,.070),iris,32,24)
-    uv('Pupil',(x+side*.015,-.769,3.385),(.032,.018,.043),pupil,24,16)
-    uv('Eye catchlight',(x-.02,-.786,3.405),(.018,.012,.02),eye_white,16,12)
-    curve('Upper eyelid',[(x-.24,-.72,3.40),(x-.08,-.75,3.46),(x+.10,-.75,3.45),(x+.23,-.70,3.39)],.025,hair)
-    curve('Lower eyelid',[(x-.18,-.70,3.34),(x,-.73,3.32),(x+.18,-.70,3.34)],.009,skin_hi)
+    uv('Eye shape',(x,-.555,3.39),(.205,.04,.070),eye_white,40,24)
+    uv('Iris',(x+side*.015,-.598,3.385),(.060,.026,.062),iris,32,24)
+    uv('Pupil',(x+side*.015,-.622,3.385),(.029,.014,.038),pupil,24,16)
+    uv('Eye catchlight',(x-.02,-.638,3.405),(.012,.008,.014),eye_white,16,12)
+    curve('Upper eyelid',[(x-.21,-.59,3.40),(x-.08,-.615,3.445),(x+.08,-.615,3.44),(x+.20,-.59,3.39)],.025,hair)
+    curve('Lower eyelid',[(x-.16,-.58,3.34),(x,-.60,3.32),(x+.16,-.58,3.34)],.009,skin_hi)
     # brows
-    curve('Expressive eyebrow',[(x-.22,-.68,3.66),(x,-.72,3.72),(x+.20,-.68,3.68)],.027,hair)
+    curve('Expressive eyebrow',[(x-.19,-.54,3.66),(x,-.57,3.70),(x+.18,-.54,3.67)],.027,hair)
 # nose bridge and tip subtle
-curve('Nose bridge',[(.02,-.70,3.22),(.04,-.735,3.03),(.0,-.74,2.98)],.018,skin_hi)
-uv('Nose tip',(0,-.73,2.97),(.055,.045,.035),skin,24,16)
+curve('Nose bridge',[(.015,-.535,3.22),(.035,-.57,3.03),(.0,-.57,2.98)],.018,skin_hi)
+uv('Nose tip',(0,-.575,2.97),(.045,.035,.028),skin,24,16)
 # mouth neutral small curved line
-curve('Quiet neutral mouth',[(-.12,-.70,2.80),(0,-.735,2.77),(.12,-.70,2.80)],.012,hair)
+curve('Quiet neutral mouth',[(-.10,-.535,2.80),(0,-.555,2.77),(.10,-.535,2.80)],.012,hair)
 # neck shadows and clothing seam detail
 curve('Jacket shoulder seam',[(-.82,-.38,1.75),(-.58,-.52,1.94),(-.32,-.53,2.0)],.012,seam)
 curve('Jacket shoulder seam',[(.82,-.38,1.75),(.58,-.52,1.94),(.32,-.53,2.0)],.012,seam)
@@ -123,7 +133,7 @@ back=mat('Backdrop • midnight blue',(0.035,.055,.085),.9)
 bevel_cube('Display plinth',(0,.05,.08),(1.65,1.1,.16),back,.08)
 # camera
 def aim(obj, target): obj.rotation_euler=(Vector(target)-obj.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.object.camera_add(location=(4.2,-8.8,3.55)); cam=bpy.context.object; cam.name='CAM_Character_Hero'; aim(cam,(0,-.05,2.65)); cam.data.type='ORTHO'; cam.data.ortho_scale=5.55; bpy.context.scene.camera=cam
+bpy.ops.object.camera_add(location=(0,-10,2.72)); cam=bpy.context.object; cam.name='CAM_Front_Reference'; aim(cam,(0,-.02,2.72)); cam.data.type='ORTHO'; cam.data.ortho_scale=5.12; bpy.context.scene.camera=cam
 def area(name, loc, power, color, size, target):
     bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.name=name; l.data.energy=power; l.data.color=color; l.data.shape='DISK'; l.data.size=size; aim(l,target)
 area('LGT_Key_Softbox',(-4,-5,7),650,(1.0,.78,.66),5,(0,0,2.8))
