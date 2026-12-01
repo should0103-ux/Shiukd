@@ -140,8 +140,10 @@ area('LGT_Key_Softbox',(-4,-5,7),650,(1.0,.78,.66),5,(0,0,2.8))
 area('LGT_Fill',(4,-4,3.8),420,(.62,.76,1.0),4,(0,0,2.7))
 area('LGT_Rim',(1.5,3.2,5.8),850,(.55,.7,1.0),3,(0,0,3.0))
 scene=bpy.context.scene
-scene.render.engine='BLENDER_EEVEE'
-scene.eevee.taa_render_samples=48
+scene.render.engine='CYCLES'
+scene.cycles.device='CPU'
+scene.cycles.samples=24
+scene.cycles.use_denoising=True
 scene.render.resolution_x=1228; scene.render.resolution_y=1536; scene.render.resolution_percentage=75
 scene.render.image_settings.file_format='PNG'; scene.render.film_transparent=False
 scene.world.color=(.025,.025,.025)
