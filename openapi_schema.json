@@ -1,0 +1,136 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Image-to-3D Animation API",
+    "version": "1.0.0",
+    "description": "Generate a GLB from an image URL using TripoSR and Blender. Replace the server URL with your reserved ngrok HTTPS domain."
+  },
+  "servers": [
+    {
+      "url": "https://YOUR-NGROK-STATIC-DOMAIN.ngrok.app",
+      "description": "Replace with your reserved ngrok static domain"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Check the Colab generation server",
+        "responses": {
+          "200": {
+            "description": "Server status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "cuda_available": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "device",
+                    "cuda_available"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/generate": {
+      "post": {
+        "operationId": "generateAnimatedGLB",
+        "summary": "Generate an animated 3D GLB from an image",
+        "description": "Pass a publicly accessible image URL. The server removes the background, reconstructs a mesh with TripoSR, and exports a GLB with a basic root rig and optional looped animation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "image_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Public HTTP or HTTPS image URL"
+                  },
+                  "animation_type": {
+                    "type": "string",
+                    "enum": [
+                      "walk",
+                      "idle",
+                      "turntable",
+                      "none"
+                    ],
+                    "default": "walk"
+                  }
+                },
+                "required": [
+                  "image_url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generated GLB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "success"
+                    },
+                    "filename": {
+                      "type": "string"
+                    },
+                    "animation_type": {
+                      "type": "string"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "glb_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "notes": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "filename",
+                    "animation_type",
+                    "device",
+                    "glb_url",
+                    "notes"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "500": {
+            "description": "Generation or Blender export failed"
+          }
+        }
+      }
+    }
+  }
+}
