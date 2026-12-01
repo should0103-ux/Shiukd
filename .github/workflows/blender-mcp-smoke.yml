@@ -1,0 +1,62 @@
+name: Install and verify Blender MCP
+on:
+  push:
+    paths:
+      - '.github/workflows/blender-mcp-smoke.yml'
+      - 'scripts/blender_mcp_smoke.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: blender-mcp-smoke
+  cancel-in-progress: true
+jobs:
+  mcp-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GUI and MCP test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libegl1 libgl1 libgl1-mesa-dri libgles2
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          uv venv .venv --python 3.11
+          uv pip install --python .venv/bin/python mcp-for-blender mcp
+      - name: Download Blender 5.2
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 6 --retry-all-errors --retry-delay 5 -o blender.tar.xz https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.0-linux-x64.tar.xz
+          mkdir blender
+          tar -xJf blender.tar.xz -C blender --strip-components=1
+          ./blender/blender --background --factory-startup --python-expr "import bpy; print('Blender', bpy.app.version_string)"
+      - name: Install MCP addon and start Blender socket server
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/blender/5.2/scripts/addons"
+          curl -L --fail https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/addon.py -o "$HOME/.config/blender/5.2/scripts/addons/blender_mcp.py"
+          xvfb-run -a ./blender/blender --factory-startup --python scripts/blender_mcp_smoke.py > blender-mcp.log 2>&1 &
+          echo $! > blender.pid
+          for i in $(seq 1 60); do
+            if grep -q 'MCP_SMOKE_SERVER_READY' blender-mcp.log; then break; fi
+            if ! kill -0 "$(cat blender.pid)" 2>/dev/null; then cat blender-mcp.log; exit 1; fi
+            sleep 2
+          done
+          grep -q 'MCP_SMOKE_SERVER_READY' blender-mcp.log || { cat blender-mcp.log; exit 1; }
+      - name: Connect MCP client and call Blender scene tool
+        run: |
+          set -euo pipefail
+          .venv/bin/python scripts/blender_mcp_smoke_client.py
+      - name: Stop Blender and upload connection logs
+        if: always()
+        run: |
+          if [ -f blender.pid ]; then kill "$(cat blender.pid)" 2>/dev/null || true; fi
+          cat blender-mcp.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blender-mcp-connection-log
+          path: blender-mcp.log
+          if-no-files-found: ignore
+          retention-days: 7
