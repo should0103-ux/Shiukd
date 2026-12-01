@@ -1,0 +1,35 @@
+name: Validate Image-to-3D pipeline
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "scripts/**"
+      - "run.ipynb"
+      - "openapi_schema.json"
+      - "requirements.txt"
+      - ".github/workflows/validate-image3d-pipeline.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python files
+        run: python -m py_compile app.py scripts/package_glb.py
+      - name: Validate notebook and OpenAPI JSON
+        run: |
+          python - <<'PY'
+          import json
+          with open("run.ipynb", encoding="utf-8") as f:
+              nb = json.load(f)
+          assert nb["nbformat"] == 4 and len(nb["cells"]) >= 5
+          with open("openapi_schema.json", encoding="utf-8") as f:
+              spec = json.load(f)
+          assert spec["openapi"] == "3.1.0"
+          assert "/generate" in spec["paths"]
+          print("Notebook and OpenAPI schema are valid JSON.")
+          PY
